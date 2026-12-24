@@ -1,0 +1,14 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: if [ -f rust-explorer.zip ]; then unzip -o rust-explorer.zip -x '.github/*'; fi
+      - run: cargo test --manifest-path rust/Cargo.toml
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: rust-explorer-apk, path: rust-explorer.apk }
